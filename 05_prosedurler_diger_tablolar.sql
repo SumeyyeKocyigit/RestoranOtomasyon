@@ -66,14 +66,15 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
-        u.UrunID AS 'ÜRÜN ID',
-        u.UrunAdi AS 'ÜRÜN ADI',
-        u.Fiyat AS 'ÜRÜN FİYATI (TL)',
-        u.Stok AS 'STOK',
-        k.KategoriAdi AS 'ÜRÜN KATEGORİSİ'
-    FROM Urunler AS u
-    INNER JOIN Kategoriler AS k ON u.KategoriID = k.KategoriID
-    ORDER BY k.KategoriAdi, u.UrunAdi;
+    u.UrunID,
+    u.UrunAdi,
+    u.Fiyat,
+    u.Stok,
+    u.KategoriID,
+    k.KategoriAdi
+FROM Urunler AS u
+INNER JOIN Kategoriler AS k ON u.KategoriID = k.KategoriID
+ ORDER BY k.KategoriAdi, u.UrunAdi;
 END;
 GO
 
