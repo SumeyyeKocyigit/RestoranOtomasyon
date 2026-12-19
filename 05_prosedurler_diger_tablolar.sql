@@ -18,7 +18,7 @@ BEGIN
     SET NOCOUNT ON;
     SELECT KategoriID, KategoriAdi, Aciklama, Aktif
     FROM Kategoriler
-    ORDER BY KategoriAdi;
+    ORDER BY KategoriID;
 END;
 GO
 
@@ -74,7 +74,7 @@ BEGIN
     k.KategoriAdi
 FROM Urunler AS u
 INNER JOIN Kategoriler AS k ON u.KategoriID = k.KategoriID
- ORDER BY k.KategoriAdi, u.UrunAdi;
+ORDER BY u.UrunID;
 END;
 GO
 
@@ -175,7 +175,7 @@ BEGIN
     SET NOCOUNT ON;
     SELECT MusteriID, Ad, Soyad, Telefon
     FROM Musteriler
-    ORDER BY Ad, Soyad;
+    ORDER BY MusteriID;
 END;
 GO
 
@@ -237,7 +237,7 @@ BEGIN
     SET NOCOUNT ON;
     SELECT CalisanID, Ad, Soyad, Gorev
     FROM Calisanlar
-    ORDER BY Ad, Soyad;
+    ORDER BY CalisanID;
 END;
 GO
 
