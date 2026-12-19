@@ -45,7 +45,6 @@ CREATE TABLE Calisanlar (
     Ad         NVARCHAR(50) NOT NULL,
     Soyad      NVARCHAR(50) NOT NULL,
     Gorev      NVARCHAR(20) NOT NULL
-               CHECK (Gorev IN (N'Garson', N'Kasiyer', N'Şef', N'Müdür'))
 );
 GO
 
