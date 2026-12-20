@@ -1,0 +1,316 @@
+SEVGİDEN TATLAR · RESTORAN OTOMASYONU
+Programın çalışma aşamaları
+Tarih: 20.12.2026
+
+Bu metin, programın baştan sona nasıl çalıştığını aşama aşama anlatır.
+Yeni özellik eklenmemiştir; mevcut akış yazılmıştır.
+
+
+============================================================
+1. PROGRAMIN AÇILIŞI
+============================================================
+
+Dosya: RestoranOtomasyonC\Program.cs
+
+1. Uygulama başlar.
+2. Giriş ekranı (FormGiris) açılır.
+3. Kullanıcı giriş yapmazsa program kapanır.
+4. Giriş başarılıysa ana kabuk (FormAna) açılır.
+5. Ana kabukta Çıkış yapılırsa giriş ekranına dönülür.
+6. Ana kabuk doğrudan kapatılırsa program biter.
+
+
+============================================================
+2. GİRİŞ EKRANI
+============================================================
+
+Dosya: FormGiris.cs
+Veri: sp_CalisanRead
+
+1. Logo, "Sevgiden Tatlar" başlığı ve saat gösterilir.
+2. Çalışan listesi veritabanından stored procedure ile yüklenir.
+3. Listede "Ad Soyad (Görev)" görünür.
+4. Şifre istenmez.
+5. Çalışan seçilmeden Giriş yap aktif olmaz.
+6. Giriş yapılınca seçilen çalışanın adı ve görevi ana ekrana aktarılır.
+
+Görev menüyü belirler:
+  Müdür   : tüm ekranlar
+  Şef     : Gösterge Paneli, Ürünler
+  Kasiyer : Gösterge Paneli, Siparişler, Ödemeler
+  Garson  : Masalar, Siparişler
+
+
+============================================================
+3. ANA KABUK
+============================================================
+
+Dosya: FormAna.cs
+
+Sol menü:
+  GENEL       Gösterge Paneli
+  OPERASYON   Masalar, Siparişler, Ödemeler
+  YÖNETİM     Ürünler, Kategoriler, Müşteriler, Çalışanlar
+  ANALİZ      Raporlar
+  Çıkış
+
+Üst barda oturumdaki kişi, görev, tarih ve saat durur.
+Altta SQL bağlantı durumu gösterilir.
+Sayfalar UserControl olarak sağ alanda açılır.
+Ürün / Kategori / Müşteri / Çalışan pencereleri modal açılır.
+
+
+============================================================
+4. GÖSTERGE PANELİ
+============================================================
+
+Dosya: SayfaPanel.cs
+Veri: sp_MasaRead, sp_SiparisRead, sp_OdemeRead, sp_UrunRead
+
+1. Toplam ciro, sipariş adedi, dolu masa, kritik stok kartları dolar.
+2. Son 30 günün ciro grafiği çizilir.
+3. Nakit / Kart dağılımı çizilir.
+4. Son 6 sipariş listelenir.
+5. Stoku eşik ve altında olan ürünler kritik stokta görünür.
+
+
+============================================================
+5. MASALAR
+============================================================
+
+Dosya: SayfaMasalar.cs
+Veri: sp_MasaRead, sp_SiparisRead
+Yazma: sp_MasaCreate, sp_MasaUpdate, sp_MasaDelete
+
+1. Masalar kart olarak listelenir.
+2. Masa durumu, açık sipariş olup olmamasına göre okunur.
+3. Boş masada Sipariş Aç, dolu masada siparişe git çalışır.
+4. Yeni masa eklenebilir, numara/kapasite güncellenebilir.
+5. Siparişi olan masa silinemez.
+
+
+============================================================
+6. SİPARİŞ AÇMA
+============================================================
+
+Dosya: FormSiparisYeni.cs
+Veri: sp_MasaRead, sp_SiparisRead, sp_CalisanRead, sp_MusteriRead
+Yazma: sp_SiparisCreate
+
+1. Yalnızca boş masalar listelenir.
+2. Yalnızca görevi Garson olan çalışanlar listelenir.
+3. Müşteri seçilmezse sipariş Misafir olarak açılır.
+4. Kayıt sonrası sipariş Açık olur, masa Dolu olur.
+
+
+============================================================
+7. SİPARİŞLER EKRANI
+============================================================
+
+Dosya: SayfaSiparisler.cs
+Okuma: sp_SiparisRead, sp_SiparisDetayRead, sp_UrunRead
+Yazma: sp_SiparisDetayCreate, sp_SiparisDetayUpdate, sp_SiparisDetayDelete,
+       sp_SiparisCancel, sp_SiparisDelete
+
+1. Sipariş listesi yüklenir.
+2. Filtreler: Tümü / Açık / Ödendi / İptal
+3. Arama: masa, müşteri, garson, sipariş no
+4. Soldan sipariş seçilince sağda detay açılır.
+5. Açık siparişe ürün eklenir, adet güncellenir, satır silinir.
+6. Ürün eklenince stok düşer, sipariş toplamı güncellenir.
+7. Ödendi veya İptal siparişin içeriği değiştirilemez.
+8. Ödeme Al, İptal Et, Sil yalnızca açık siparişte çalışır.
+9. Fiş her durumda açılabilir.
+
+Bu ekranda daha önce görülen hata:
+  "Siparişler yüklenemedi. Adı olmayan DataTable'a bağlanamaz."
+Nedeni: ilk yüklemeden sonraki yenilemede DataView.Table adsız tabloya
+bağlanıyordu. Tabloya ad verilerek giderildi.
+
+
+============================================================
+8. ÜRÜN EKLEME / ADET / SATIR SİLME
+============================================================
+
+1. Ürün seçilir, adet girilir, Ekle'ye basılır.
+2. Stok yetersizse işlem durur.
+3. Adet Güncelle seçili satırın adedini değiştirir.
+4. Satır Sil seçili ürünü siparişten çıkarır.
+5. Stok ve toplam tutar trigger ile güncellenir.
+   Trigger: trg_SiparisDetay_StokToplam
+
+
+============================================================
+9. SİPARİŞ İPTAL VE SİLME
+============================================================
+
+İptal: sp_SiparisCancel
+  - Yalnızca Açık sipariş iptal edilir.
+  - Durum İptal olur.
+  - Stok iade edilir.
+  - Başka açık sipariş yoksa masa Boş olur.
+  Trigger: trg_Siparisler_Takip
+
+Sil: sp_SiparisDelete
+  - Yalnızca Açık sipariş silinir.
+  - Detaylar silinir, stok iade edilir, masa boşaltılır.
+
+
+============================================================
+10. ÖDEME ALMA
+============================================================
+
+Dosya: FormOdemeAl.cs
+Okuma: sp_SiparisRead, sp_SiparisDetayRead
+Yazma: sp_OdemeCreate
+
+1. Açık sipariş seçilir.
+2. Nakit veya Kart seçilir.
+3. Tutar sipariş toplamına eşit olmalıdır.
+4. Toplamı 0 olan siparişe ödeme alınamaz.
+5. Ödeme sonrası sipariş Ödendi, masa Boş olur.
+   Trigger: trg_Odemeler_Kapat
+
+
+============================================================
+11. ÖDEMELER EKRANI
+============================================================
+
+Dosya: SayfaOdemeler.cs
+Okuma: sp_OdemeRead
+Yazma: sp_OdemeUpdate, sp_OdemeDelete
+
+1. Toplam / Nakit / Kart tahsilat ve ödeme adedi kartları dolar.
+2. Tümü / Nakit / Kart filtreleri ve arama kullanılır.
+3. Seçili ödemenin fişi açılabilir.
+4. Ödeme Al ile yeni tahsilat yapılır.
+5. Tür Değiştir Nakit ile Kart arasında geçiş yapar; tutar değişmez.
+6. Ödemeyi Sil geri alma işlemidir:
+     ödeme silinir, sipariş yeniden Açık olur, masa Dolu olur.
+
+Bu ekranda daha önce görülen hata:
+  "Ödemeler yüklenemedi. Adı olmayan DataTable'a bağlanamaz."
+Nedeni sipariş ekranıyla aynıdır; yenilemede DataView adsız tabloya
+bağlanıyordu. Giderildi.
+
+
+============================================================
+12. FİŞ
+============================================================
+
+Dosya: Fis.cs  (FormFis)
+Okuma: sp_SiparisRead, sp_SiparisDetayRead, sp_OdemeRead
+
+1. Fiş başlığı: Sevgiden Tatlar
+2. Fiş no: ST-000001 biçiminde sipariş numarasından üretilir.
+3. Masa, garson, müşteri, ürünler, toplam ve ödeme bilgisi yazılır.
+4. 80 mm termal veya A4 önizleme seçilir.
+5. Yazdır / PDF ile çıktı alınır.
+
+
+============================================================
+13. RAPORLAR
+============================================================
+
+Dosya: SayfaRaporlar.cs
+Veri: sp_EnPahaliUrun
+      sp_EnCokSatanUrun
+      sp_EnCokHarcayanMusteri
+      sp_EnCokUrunSatinAlanMusteri
+      sp_UrunRead
+      sp_UrunLogRead
+
+1. Dört özel sorgu kartı dolar.
+2. Ürün değişiklik geçmişi listelenir.
+3. Geçmiş ürüne göre filtrelenebilir.
+4. Fiyat değişince log trg_Urunler_Log ile yazılır.
+   Ürün silinince log trg_Urunler_LogSil ile yazılır.
+   UrunLog, Urunler tablosuna FK_UrunLog_Urunler ile bağlıdır.
+
+
+============================================================
+14. YÖNETİM PENCERELERİ
+============================================================
+
+Ürünler      Form1  sp_UrunRead / Create / Update / Delete
+Kategoriler  Form2  sp_KategoriRead / Create / Update / Delete
+Müşteriler   Form3  sp_MusteriRead / Create / Update / Delete
+Çalışanlar   Form4  sp_CalisanRead / Create / Update / Delete
+
+Bu formlar TableAdapter kullanır; TableAdapter da stored procedure çağırır.
+Düz SQL Query kullanılmaz.
+
+Müşteri silinince eski siparişlerde müşteri alanı boşaltılır.
+Siparişi olan çalışan silinemez.
+
+
+============================================================
+15. VERİ KATMANI
+============================================================
+
+Dosya: Veri.cs
+Bağlantı: App.config  (Data Source=MSI; Initial Catalog=RestoranOtomasyon)
+
+Okuma : Veri.Tablo / Veri.Deger   CommandType.StoredProcedure
+Yazma : Veri.Calistir / Islemler CommandType.StoredProcedure
+
+Veri.Tablo dönen DataTable'a procedure adı verilir.
+Böylece Siparişler ve Ödemeler grid yenilemesi adsız tablo hatası vermez.
+
+
+============================================================
+16. VERİTABANI AŞAMALARI
+============================================================
+
+Klasör: sql\
+
+01_tablolar.sql                 9 tablo
+02_ornek_veriler.sql            örnek kayıtlar
+03_index.sql                    indexler
+04_triggerler.sql               5 trigger
+05_prosedurler_diger_tablolar.sql  CRUD ve işlem yordamları
+06_ozel_sorgular.sql            4 rapor yordamı
+
+Tablolar:
+  Kategoriler, Urunler, Masalar, Musteriler, Calisanlar,
+  Siparisler, SiparisDetay, Odemeler, UrunLog
+
+Sipariş durumları: Açık / Ödendi / İptal
+Masa durumları   : Boş / Dolu
+Ödeme türleri    : Nakit / Kart
+
+
+============================================================
+17. GÜNLÜK KULLANIM SIRASI
+============================================================
+
+1. SQL Server çalışır durumda olmalı.
+2. Program açılır, çalışan seçilir, giriş yapılır.
+3. Boş masadan veya Siparişler'den yeni sipariş açılır.
+4. Siparişe ürün eklenir.
+5. Ödeme alınır.
+6. İstenirse fiş yazdırılır.
+7. Raporlar ve yönetim ekranları kontrol edilir.
+8. Çıkış ile giriş ekranına dönülür.
+
+
+============================================================
+18. BU DÜZELTMEDE NE YAPILDI
+============================================================
+
+Sorun:
+  Siparişler ve Ödemeler ilk açılışta doluyor, yenilemede
+  "Adı olmayan DataTable'a bağlanamaz" hatası veriyordu.
+
+Neden:
+  Veri.Tablo adsız DataTable döndürüyordu.
+  İlk yüklemede new DataView(tablo) çalışıyordu.
+  Sonraki yenilemede gorunum.Table = tablo satırı adsız tabloyu
+  kabul etmiyordu.
+
+Çözüm:
+  Stored procedure sonucuna tablo adı verildi.
+  Sipariş ve ödeme yüklemesinde ad boşsa yeniden atandı.
+  Panele giden kopya tabloya da ad verildi.
+
+Yeni ekran veya yeni özellik eklenmedi.
