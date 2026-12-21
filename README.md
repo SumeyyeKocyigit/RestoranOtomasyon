@@ -77,6 +77,8 @@ Girişteki kişi menüyü belirler:
 * **👨‍🍳 Şef** → gösterge paneli ve ürünler
 * **💵 Kasiyer** → panel, siparişler, ödemeler
 * **🍽️ Garson** → masalar ve siparişler
+* <img width="637" height="735" alt="Giriş Ekranı" src="https://github.com/user-attachments/assets/992d5a3c-9402-4be7-afdb-808ef8a9a563" />
+
 
 **Örnek Kişiler:**
 * Sümeyye Koçyiğit *(Müdür)*
@@ -94,16 +96,22 @@ Ana pencere `FormAna.cs` dosyasındadır. Soldaki menüden sayfalar açılır.
 * **📊 Gösterge Paneli · `SayfaPanel.cs`**
   * **Görev:** Restoranın özetini gösterir. Ciro, sipariş sayısı, dolu masa, kritik stok burada durur.
   * **Bağlı Olduğu Yordamlar:** `sp_MasaRead`, `sp_SiparisRead`, `sp_OdemeRead`, `sp_UrunRead`
+  * <img width="1917" height="1017" alt="Gösterge Paneli" src="https://github.com/user-attachments/assets/4e5ae5a6-3caa-486c-9c5b-d299145c1c72" />
+
 
 * **🪑 Masalar · `SayfaMasalar.cs`**
   * **Görev:** Masaları kart olarak gösterir. Boş masadan sipariş açılır.
   * **Okuma:** `sp_MasaRead`, `sp_SiparisRead`
   * **Yazma:** `sp_MasaCreate`, `sp_MasaUpdate`, `sp_MasaDelete`
+  * <img width="1916" height="1012" alt="Masalar" src="https://github.com/user-attachments/assets/afcc585e-d821-412a-a379-cd1d3b6beeaa" />
+
 
 * **🧾 Siparişler · `SayfaSiparisler.cs`**
   * **Görev:** Sipariş listesi ve siparişin içindeki ürünler burada durur. Ürün ekleme, adet güncelleme, satır silme, iptal, silme yapılır.
   * **Okuma:** `sp_SiparisRead`, `sp_SiparisDetayRead`, `sp_UrunRead`
   * **Yazma:** `sp_SiparisDetayCreate`, `sp_SiparisDetayUpdate`, `sp_SiparisDetayDelete`, `sp_SiparisCancel`, `sp_SiparisDelete`
+  * <img width="1915" height="1016" alt="Siparişler" src="https://github.com/user-attachments/assets/b69f9682-3f50-469f-8678-1b2c1f77709f" />
+
 
 * **🆕 Yeni Sipariş · `FormSiparisYeni.cs`**
   * **Görev:** Boş masa, garson ve isteğe bağlı müşteri seçilir.
@@ -117,14 +125,20 @@ Ana pencere `FormAna.cs` dosyasındadır. Soldaki menüden sayfalar açılır.
   * **Görev:** Alınan ödemeler listelenir. Tür değiştirilir veya ödeme silinir.
   * **Okuma:** `sp_OdemeRead`
   * **Yazma:** `sp_OdemeUpdate`, `sp_OdemeDelete`
+  * <img width="1915" height="1012" alt="Ödemeler" src="https://github.com/user-attachments/assets/839d503b-c330-47bf-801d-a226707b062c" />
+
 
 * **🖨️ Fiş · `Fis.cs`**
   * **Görev:** Hesap fişi Sevgiden Tatlar başlığıyla açılır. Termal veya A4 seçilir, yazdırılır.
   * **Bağlı Olduğu Yordamlar:** `sp_SiparisRead`, `sp_SiparisDetayRead`, `sp_OdemeRead`
+  * <img width="1266" height="980" alt="Fiş" src="https://github.com/user-attachments/assets/c4a295ae-c570-4208-9af3-85ca30c430d1" />
+
 
 * **📈 Raporlar · `SayfaRaporlar.cs`**
   * **Görev:** Özel sorguların sonucu kart olarak görünür. Ürün değişiklik geçmişi de burada listelenir.
   * **Bağlı Olduğu Yordamlar:** `sp_EnPahaliUrun`, `sp_EnCokSatanUrun`, `sp_EnCokHarcayanMusteri`, `sp_EnCokUrunSatinAlanMusteri`, `sp_UrunRead`, `sp_UrunLogRead`
+  * <img width="1913" height="1018" alt="Raporlar" src="https://github.com/user-attachments/assets/58232123-043e-40ad-85b5-f9f4f7c3182b" />
+
 
 ### <b>🛠️ Yönetim Pencereleri</b>
 Bunlar ana menüden ayrı pencere olarak açılır. **TableAdapter** kullanırlar; TableAdapter da stored procedure çağırır:
@@ -133,6 +147,14 @@ Bunlar ana menüden ayrı pencere olarak açılır. **TableAdapter** kullanırla
 * **📂 Kategoriler (`Form2`)** → `sp_KategoriCreate` / `Read` / `Update` / `Delete`
 * **👥 Müşteriler (`Form3`)** → `sp_MusteriCreate` / `Read` / `Update` / `Delete`
 * **👔 Çalışanlar (`Form4`)** → `sp_CalisanCreate` / `Read` / `Update` / `Delete`
+* <img width="1622" height="775" alt="Ürün Yönetimi" src="https://github.com/user-attachments/assets/21f8b60c-795b-491d-9d15-0f380bc341dd" />
+* <img width="1631" height="776" alt="Kategoriler" src="https://github.com/user-attachments/assets/50290a14-5636-466c-8e75-253b87f50c1a" />
+* <img width="1221" height="657" alt="Müşteriler" src="https://github.com/user-attachments/assets/f14bced6-2c51-4196-8e8b-2d16babadca4" />
+* <img width="1222" height="631" alt="Çalışanlar" src="https://github.com/user-attachments/assets/f3e6c5d5-06bd-404e-97e1-67a5e5ebd42a" />
+
+
+
+
 
 ### <b>🧠 Ortak Veri Dosyası · `Veri.cs`</b>
 Yeni ekranlar veritabanına bu dosyadan gider. Okuma `Veri.Tablo` ile, yazma `Veri.Calistir` ile yapılır. Hepsi stored procedure çalıştırır.
